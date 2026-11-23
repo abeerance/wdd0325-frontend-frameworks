@@ -1,19 +1,15 @@
-// src/app/varieties/[id]/page.tsx
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BorrowDialog } from "@/components/borrowings/borrow-dialog";
+import { ShelfAction } from "@/components/borrowings/shelf-action";
 import { Text } from "@/components/ui/text";
 import { HarvestNotes } from "@/components/varieties/harvest-notes";
 import { MoreLikeThis } from "@/components/varieties/more-like-this";
-import { PacketLine } from "@/components/varieties/packet-line";
 import { PhotoCredit } from "@/components/varieties/photo-credit";
 import { VarietyNav } from "@/components/varieties/variety-nav";
 import { VarietyPhoto } from "@/components/varieties/variety-photo";
 import { brief, getVariety } from "@/lib/api/varieties";
 import { formatMonths } from "@/lib/utils/months";
 
-// In this version of Next.js `params` is a Promise, so reading the `id` from the address
-// has to be awaited.
 type VarietyParams = { params: Promise<{ id: string }> };
 
 // The page itself does not wait. Reading `params` is a wait, and the variety comes from the
@@ -28,16 +24,10 @@ export default function VarietyPage({ params }: VarietyParams) {
 	);
 }
 
-// A Server Component: it runs on the server, so it can `await` the API directly. It shows
-// one variety in full, then its harvest notes, similar varieties and previous/next links.
 async function VarietyDetails({ params }: VarietyParams) {
 	const { id } = await params;
 	const variety = await getVariety(id);
 
-	// notFound() stops rendering and shows the nearest not-found.tsx. The page has already
-	// started streaming by now, so the status stays 200, and Next.js adds a noindex tag so
-	// search engines skip the address. It returns `never`, so after this `if` TypeScript
-	// knows `variety` exists.
 	if (!variety) {
 		notFound();
 	}
@@ -70,14 +60,11 @@ async function VarietyDetails({ params }: VarietyParams) {
 					<Text className="max-w-prose">{variety.story}</Text>
 					<Text>Sow in {formatMonths(variety.sowing_months)}.</Text>
 					<div className="flex flex-col items-start gap-3">
-						<PacketLine variety={variety} />
-						{/* brief() hands the client dialog only the fields it needs, not the whole variety. */}
-						<BorrowDialog variety={brief(variety)} />
+						<ShelfAction variety={brief(variety)} />
 					</div>
 				</div>
 			</article>
-			{/* These sections fetch their own data from the API, so each one is a Server Component
-          that waits by itself. */}
+
 			<HarvestNotes id={id} />
 			<MoreLikeThis variety={variety} />
 			<VarietyNav variety={variety} />
