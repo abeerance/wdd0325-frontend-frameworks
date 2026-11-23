@@ -49,3 +49,7 @@ export type LoginValues = z.infer<typeof loginSchema>;
 export function isJoinField(name: string): name is keyof JoinValues {
 	return Object.hasOwn(joinSchema.shape, name);
 }
+
+export const borrowSchema = z.object({
+	variety_id: z.number().int().positive(),
+});
