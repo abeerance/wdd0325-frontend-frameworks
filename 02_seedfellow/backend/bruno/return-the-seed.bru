@@ -7,11 +7,16 @@ meta {
 patch {
   url: {{baseUrl}}/api/borrowings/{{borrowingId}}
   body: none
+  auth: none
 }
 
 headers {
   Accept: application/json
   Authorization: Bearer {{token}}
+}
+
+vars:pre-request {
+  borrowingId: 9
 }
 
 assert {

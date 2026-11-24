@@ -53,3 +53,7 @@ export function isJoinField(name: string): name is keyof JoinValues {
 export const borrowSchema = z.object({
 	variety_id: z.number().int().positive(),
 });
+
+export const returnSchema = z.object({
+	borrowing_id: z.number().int().positive(),
+});

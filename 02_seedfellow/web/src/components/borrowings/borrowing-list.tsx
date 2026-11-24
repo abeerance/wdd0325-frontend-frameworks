@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
 import { myBorrowings } from "@/lib/api/member";
 import type { Borrowing } from "@/lib/types";
+import { ReturnButton } from "./return-button";
 
 // The API sends dates as plain text like "2026-05-01". Formatting in UTC keeps the day
 // the same for every reader, whatever the server's time zone is.
@@ -67,6 +68,7 @@ export async function BorrowingList() {
 										Bring seed back by{" "}
 										{LONG_DATE_FORMATTER.format(new Date(borrowing.due_on))}.
 									</Text>
+									<ReturnButton borrowingId={borrowing.id} />
 								</BorrowingCard>
 							</li>
 						))}
