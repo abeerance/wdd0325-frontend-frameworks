@@ -9,43 +9,43 @@ import { harvestNoteSchema } from "@/lib/schemas";
 // The note, and which borrowing it is about. Not exported: a 'use server' file exports
 // async functions and nothing else.
 const writeSchema = harvestNoteSchema.extend({
-	borrowing_id: z.number().int().positive(),
+  borrowing_id: z.number().int().positive(),
 });
 
 export async function writeHarvestNote(
-	_previous: ActionState | null,
-	values: unknown,
+  _previous: ActionState | null,
+  values: unknown,
 ): Promise<ActionState> {
-	const parsed = writeSchema.safeParse(values);
+  const parsed = writeSchema.safeParse(values);
 
-	if (!parsed.success) {
-		return { ok: false, formError: "That request did not make sense." };
-	}
+  if (!parsed.success) {
+    return { ok: false, formError: "That request did not make sense." };
+  }
 
-	const { borrowing_id, ...note } = parsed.data;
-	const answer = await apiWrite(
-		`/api/borrowings/${borrowing_id}/harvest-note`,
-		"POST",
-		note,
-	);
+  const { borrowing_id, ...note } = parsed.data;
+  const answer = await apiWrite(
+    `/api/borrowings/${borrowing_id}/harvest-note`,
+    "POST",
+    note,
+  );
 
-	if (answer.status === 201) {
-		refresh();
-		return { ok: true, message: "Thank you. Your harvest note is saved." };
-	}
+  if (answer.status === 201) {
+    refresh();
+    return { ok: true, message: "Thank you. Your harvest note is saved." };
+  }
 
-	if (answer.status === 403) {
-		return { ok: false, formError: "That borrowing is not yours." };
-	}
+  if (answer.status === 403) {
+    return { ok: false, formError: "That borrowing is not yours." };
+  }
 
-	// Not returned yet, or a note already written: the API's sentence says which.
-	if (answer.status === 409) {
-		return {
-			ok: false,
-			formError:
-				answer.body?.message ?? "That borrowing cannot take a note now.",
-		};
-	}
+  // Not returned yet, or a note already written: the API's sentence says which.
+  if (answer.status === 409) {
+    return {
+      ok: false,
+      formError:
+        answer.body?.message ?? "That borrowing cannot take a note now.",
+    };
+  }
 
-	return commonRefusal(answer);
+  return commonRefusal(answer);
 }

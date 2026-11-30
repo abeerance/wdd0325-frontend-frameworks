@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { PasswordField } from "@/components/ui/password-field";
 import { TextField } from "@/components/ui/text-field";
 import { signIn } from "@/lib/actions/auth";
-import { LoginValues, loginSchema } from "@/lib/schemas";
+import { type LoginValues, loginSchema } from "@/lib/schemas";
 import { cn } from "@/lib/utils/cn";
 
 // The outline a keyboard user sees on the focused control, so they know where they are.
