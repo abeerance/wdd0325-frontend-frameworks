@@ -1,17 +1,18 @@
 "use client";
 
-import { correctHarvestNote } from "@/lib/actions/harvest-notes";
-import {
-	harvestNoteSchema,
-	HarvestNoteValues,
-	isHarvestNoteField,
-} from "@/lib/schemas";
-import { HarvestNote } from "@/lib/types";
-import { cn } from "@/lib/utils/cn";
-import { Dialog, Field } from "@base-ui/react";
+import { Dialog } from "@base-ui/react/dialog";
+import { Field } from "@base-ui/react/field";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { startTransition, useActionState, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { correctHarvestNote } from "@/lib/actions/harvest-notes";
+import {
+	type HarvestNoteValues,
+	harvestNoteSchema,
+	isHarvestNoteField,
+} from "@/lib/schemas";
+import type { HarvestNote } from "@/lib/types";
+import { cn } from "@/lib/utils/cn";
 
 type EditableNote = Pick<
 	HarvestNote,
@@ -31,6 +32,8 @@ const TEXT_BOX_CLASSES = cn(
 	FOCUS_RING_CLASSES,
 );
 
+// The note, open for correction. The dialog holds only whether it is open; the form inside
+// it is built each time it opens, from the note as the page last received it.
 export function EditHarvestNoteDialog({ note }: EditHarvestNoteDialogProps) {
 	const [isOpen, setIsOpen] = useState(false);
 
@@ -44,8 +47,10 @@ export function EditHarvestNoteDialog({ note }: EditHarvestNoteDialogProps) {
 			>
 				Edit the note
 			</Dialog.Trigger>
+
 			<Dialog.Portal>
 				<Dialog.Backdrop className="fixed inset-0 bg-ink/40 backdrop-blur-[2px] motion-safe:transition-opacity data-closed:opacity-0 data-starting-style:opacity-0" />
+
 				<Dialog.Popup className="-translate-x-1/2 -translate-y-1/2 fixed top-1/2 left-1/2 max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100vw-2rem))] overflow-y-auto rounded-3xl border border-line bg-card p-6 shadow-xl shadow-ink/10">
 					<Dialog.Title className="font-semibold text-ink text-xl">
 						Edit your harvest note
@@ -83,20 +88,16 @@ function EditNoteForm({ note, onOpenChange }: EditNoteFormProps) {
 	});
 
 	useEffect(() => {
-		// the inital state before the server function has been called
 		if (state === null) {
 			return;
 		}
 
-		// if the server function has been called, and the function was successfull
-		// it closes the dialog with the help of onOpenChange(false)
 		if (state.ok) {
 			onOpenChange(false);
 			return;
 		}
 
 		let someFieldHasSentence = false;
-
 		for (const [field, message] of Object.entries(state.fieldErrors ?? {})) {
 			if (isHarvestNoteField(field)) {
 				setError(field, { type: "server", message });
@@ -146,6 +147,7 @@ function EditNoteForm({ note, onOpenChange }: EditNoteFormProps) {
 					{errors.body?.message}
 				</Field.Error>
 			</Field.Root>
+
 			<div className="grid gap-4 sm:grid-cols-2">
 				<Field.Root
 					invalid={errors.seeds_sown !== undefined}
@@ -165,6 +167,7 @@ function EditNoteForm({ note, onOpenChange }: EditNoteFormProps) {
 						{errors.seeds_sown?.message}
 					</Field.Error>
 				</Field.Root>
+
 				<Field.Root
 					invalid={errors.seeds_germinated !== undefined}
 					className="flex flex-col gap-1.5"
@@ -187,6 +190,15 @@ function EditNoteForm({ note, onOpenChange }: EditNoteFormProps) {
 				</Field.Root>
 			</div>
 
+			{errors.root?.server ? (
+				<p
+					role="alert"
+					className="rounded-2xl border border-clay px-4 py-3 text-clay text-sm"
+				>
+					{errors.root.server.message}
+				</p>
+			) : null}
+
 			<div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
 				<Dialog.Close
 					className={cn(
@@ -199,6 +211,7 @@ function EditNoteForm({ note, onOpenChange }: EditNoteFormProps) {
 				{/* Disabled until something changed, and while the correction is on its way. */}
 				<button
 					type="submit"
+					disabled={!isDirty || isPending}
 					className={cn(
 						"min-h-11 rounded-full bg-moss px-5 font-medium text-card text-sm motion-safe:transition-colors hover:bg-moss-deep disabled:cursor-not-allowed disabled:bg-stone",
 						FOCUS_RING_CLASSES,

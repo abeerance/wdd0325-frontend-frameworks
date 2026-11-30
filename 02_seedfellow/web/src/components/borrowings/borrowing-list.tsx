@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { BorrowingCard } from "@/components/borrowings/borrowing-card";
 import { HarvestNoteForm } from "@/components/borrowings/harvest-note-form";
+import { MyHarvestNote } from "@/components/borrowings/my-harvest-note";
 import { ReturnButton } from "@/components/borrowings/return-button";
 import { Card } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
 import { myBorrowings } from "@/lib/api/member";
 import type { Borrowing } from "@/lib/types";
-import { EditHarvestNoteDialog } from "./edit-harvest-note-dialog";
 
 const LONG_DATE_FORMATTER = new Intl.DateTimeFormat("en-GB", {
 	dateStyle: "long",
@@ -85,10 +85,7 @@ export async function BorrowingList() {
 									{borrowing.harvest_note === null ? (
 										<HarvestNoteForm borrowingId={borrowing.id} />
 									) : (
-										<>
-											<Text>{borrowing.harvest_note.body}</Text>
-											<EditHarvestNoteDialog note={borrowing.harvest_note} />
-										</>
+										<MyHarvestNote note={borrowing.harvest_note} />
 									)}
 								</BorrowingCard>
 							</li>

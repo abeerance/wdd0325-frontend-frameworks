@@ -67,7 +67,7 @@ export async function correctHarvestNote(
 		return { ok: false, formError: "That request did not make sense." };
 	}
 
-	// Only the fields that changed. The API leaves every field it is not sent as it was
+	// Only the fields that changed. The API leaves every field it is not sent as it was.
 	const { note_id, ...changes } = parsed.data;
 
 	const answer = await apiWrite(
@@ -78,7 +78,7 @@ export async function correctHarvestNote(
 
 	if (answer.status === 200) {
 		refresh();
-		return { ok: true, message: "Correctd." };
+		return { ok: true, message: "Corrected." };
 	}
 
 	if (answer.status === 403) {
@@ -86,10 +86,38 @@ export async function correctHarvestNote(
 	}
 
 	if (answer.status === 404) {
-		return {
-			ok: false,
-			formError: answer.body?.message ?? "That note has been deleted.",
-		};
+		return { ok: false, formError: "That note has been deleted." };
+	}
+
+	return commonRefusal(answer);
+}
+
+export async function deleteHarvestNote(
+	_previous: ActionState | null,
+	values: unknown,
+): Promise<ActionState> {
+	const parsed = noteIdSchema.safeParse(values);
+
+	if (!parsed.success) {
+		return { ok: false, formError: "That request did not make sense." };
+	}
+
+	const answer = await apiWrite(
+		`/api/harvest-notes/${parsed.data.note_id}`,
+		"DELETE",
+	);
+
+	if (answer.status === 204) {
+		refresh();
+		return { ok: true, message: "Deleted." };
+	}
+
+	if (answer.status === 403) {
+		return { ok: false, formError: "That note is not yours." };
+	}
+
+	if (answer.status === 404) {
+		return { ok: false, formError: "That note has already been deleted." };
 	}
 
 	return commonRefusal(answer);
