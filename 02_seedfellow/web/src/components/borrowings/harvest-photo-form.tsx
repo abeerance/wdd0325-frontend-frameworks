@@ -4,6 +4,7 @@ import { Field } from "@base-ui/react/field";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { PhotoPreview } from "@/components/borrowings/photo-preview";
 import { attachHarvestPhoto } from "@/lib/actions/harvest-notes";
 import { type HarvestPhotoValues, harvestPhotoSchema } from "@/lib/schemas";
 import { cn } from "@/lib/utils/cn";
@@ -57,6 +58,14 @@ export function HarvestPhotoForm({ noteId, hasPhoto }: HarvestPhotoFormProps) {
 		}
 	}, [state, resetField, setError]);
 
+	// Empties the choice twice over, as the success path above does: the form element's
+	// reset clears the file input, and `resetField` clears React Hook Form's copy of the
+	// file, which takes the preview and any error with it.
+	function clearChosenPhoto() {
+		form.current?.reset();
+		resetField("photo");
+	}
+
 	return (
 		<form
 			ref={form}
@@ -72,7 +81,7 @@ export function HarvestPhotoForm({ noteId, hasPhoto }: HarvestPhotoFormProps) {
 				name="photo"
 				control={control}
 				render={({
-					field: { name, ref, onBlur, onChange },
+					field: { name, ref, value, onBlur, onChange },
 					fieldState: { error },
 				}) => (
 					<>
@@ -105,6 +114,22 @@ export function HarvestPhotoForm({ noteId, hasPhoto }: HarvestPhotoFormProps) {
 								{error?.message}
 							</Field.Error>
 						</Field.Root>
+						{value instanceof File ? (
+							<>
+								{error === undefined ? <PhotoPreview file={value} /> : null}
+								<button
+									type="button"
+									disabled={isPending}
+									onClick={clearChosenPhoto}
+									className={cn(
+										"min-h-11 self-start rounded-full border border-stone px-5 font-medium text-ink text-sm motion-safe:transition-colors hover:bg-dew disabled:cursor-wait disabled:text-bark",
+										FOCUS_RING_CLASSES,
+									)}
+								>
+									Clear the choice
+								</button>
+							</>
+						) : null}
 					</>
 				)}
 			/>
