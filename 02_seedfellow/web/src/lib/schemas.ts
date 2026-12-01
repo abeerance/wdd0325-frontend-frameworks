@@ -51,7 +51,7 @@ export const returnSchema = z.object({
 
 // What a harvest note says. The keys are the API's own field names, and every limit is the
 // API's own, so a note this schema passes is a note the API accepts.
-export const harvestNoteFields = z.object({
+const harvestNoteFields = z.object({
 	body: z
 		.string()
 		.trim()
@@ -92,7 +92,17 @@ export const harvestNoteUpdateSchema = harvestNoteFields
 		GERMINATED_EXCEEDS_SOWN_ERROR,
 	);
 
+// A photograph of the harvest. The API takes a JPEG or a PNG of at most 1024 KB, and a
+// kilobyte there is 1024 bytes.
+export const harvestPhotoSchema = z.object({
+	photo: z
+		.file("Choose a photo.")
+		.mime(["image/jpeg", "image/png"], "Choose a JPEG or a PNG.")
+		.max(1024 * 1024, "Choose a photo of 1 MB or less."),
+});
+
 export type HarvestNoteValues = z.infer<typeof harvestNoteSchema>;
+export type HarvestPhotoValues = z.infer<typeof harvestPhotoSchema>;
 
 // Whether a field name the API sent back is one of the harvest note's own. Only the
 // schema's own keys count: `'constructor' in shape` is true of every object.

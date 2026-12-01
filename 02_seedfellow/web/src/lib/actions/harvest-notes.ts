@@ -4,7 +4,11 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { type ActionState, commonRefusal } from "@/lib/actions/action-state";
 import { apiWrite } from "@/lib/api/writes";
-import { harvestNoteSchema, harvestNoteUpdateSchema } from "@/lib/schemas";
+import {
+	harvestNoteSchema,
+	harvestNoteUpdateSchema,
+	harvestPhotoSchema,
+} from "@/lib/schemas";
 
 // The note, and which borrowing it is about. Not exported: a 'use server' file exports
 // async functions and nothing else.
@@ -118,6 +122,51 @@ export async function deleteHarvestNote(
 
 	if (answer.status === 404) {
 		return { ok: false, formError: "That note has already been deleted." };
+	}
+
+	return commonRefusal(answer);
+}
+
+const photoSchema = harvestPhotoSchema.extend(noteIdSchema.shape);
+
+export async function attachHarvestPhoto(
+	_previous: ActionState | null,
+	values: unknown,
+): Promise<ActionState> {
+	const parsed = photoSchema.safeParse(values);
+
+	if (!parsed.success) {
+		// The browser checks the same rules, so only a request it did not send lands here. The
+		// sentence names the field it is about, the way the API's own refusals do.
+		const [issue] = parsed.error.issues;
+		return {
+			ok: false,
+			formError: issue.message,
+			fieldErrors: { [String(issue.path[0])]: issue.message },
+		};
+	}
+
+	// A fresh body holding the one checked file. Whatever else the request carried stays here.
+	const form = new FormData();
+	form.set("photo", parsed.data.photo);
+
+	const answer = await apiWrite(
+		`/api/harvest-notes/${parsed.data.note_id}/photo`,
+		"POST",
+		form,
+	);
+
+	if (answer.status === 201) {
+		refresh();
+		return { ok: true, message: "Photo added." };
+	}
+
+	if (answer.status === 403) {
+		return { ok: false, formError: "That note is not yours." };
+	}
+
+	if (answer.status === 404) {
+		return { ok: false, formError: "That note has been deleted." };
 	}
 
 	return commonRefusal(answer);

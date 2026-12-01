@@ -37,6 +37,7 @@ export async function BorrowingList() {
 	const packetsStillOut = borrowings.filter(
 		(borrowing) => borrowing.returned_on === null,
 	);
+
 	// A type predicate, so TypeScript knows every borrowing in `packetsGivenBack` has a return date.
 	const packetsGivenBack = borrowings.filter(
 		(borrowing): borrowing is Borrowing & { returned_on: string } =>
@@ -85,7 +86,10 @@ export async function BorrowingList() {
 									{borrowing.harvest_note === null ? (
 										<HarvestNoteForm borrowingId={borrowing.id} />
 									) : (
-										<MyHarvestNote note={borrowing.harvest_note} />
+										<MyHarvestNote
+											varietyName={borrowing.variety.name}
+											note={borrowing.harvest_note}
+										/>
 									)}
 								</BorrowingCard>
 							</li>
